@@ -1,4 +1,4 @@
-const CACHE_NAME = "carcassonne-cheatsheet-v1";
+const CACHE_NAME = "carcassonne-cheatsheet-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,7 +6,10 @@ const APP_SHELL = [
   "./assets/!carcassonne-app-icon.jpg",
   "./assets/other-0-abbey.svg",
   "./assets/other-3-volcano.svg",
-  "./assets/other-6-shrine.svg"
+  "./assets/other-6-shrine.svg",
+  "./assets/figure-meeple-10-ringmaster.svg",
+  "./assets/piece-neutral-10-big-top.svg",
+  "./assets/piece-neutral-10-animal-token.svg"
 ];
 
 self.addEventListener("install", event => {
