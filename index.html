@@ -1152,9 +1152,12 @@
         /* Fit the 3:4 sheet within the paper, allowing for @page margins. */
         width: min(100%, calc((100vh - .5in) * 3 / 4));
         margin: 0 auto;
+        background-image: none;
         box-shadow: none;
         break-inside: avoid;
       }
+      /* WebKit's PDF compositor corrupts the decorative blended gradients. */
+      .phase::after { content: none; }
       .app-install-button, .install-dialog { display: none !important; }
     }
   </style>
@@ -2130,7 +2133,7 @@
       <h2 id="appMenuTitle">Carcassonne</h2>
       <button class="app-menu-action" id="saveApp" type="button">Save as App</button>
       <button class="app-menu-action" id="printSheet" type="button">Print / Save as PDF</button>
-      <p class="app-version">Version 6</p>
+      <p class="app-version">Version 7</p>
     </form>
   </dialog>
   <dialog class="install-dialog" id="installDialog" aria-labelledby="installDialogTitle">
