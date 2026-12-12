@@ -1115,8 +1115,47 @@
       cursor: pointer;
     }
 
+    .app-menu .app-menu-action {
+      display: block;
+      width: 100%;
+      padding: .85rem 0;
+      border: 0;
+      border-bottom: 1px solid #c9b594;
+      color: var(--brown);
+      background: transparent;
+      font: 700 1.1rem/1.3 Georgia, "Times New Roman", serif;
+      text-align: left;
+      cursor: pointer;
+    }
+    .app-menu-action:hover { background: rgba(104,71,42,.08); }
+    .app-menu-action:focus-visible { outline: 2px solid var(--brown); outline-offset: 2px; }
+    .app-menu .app-version { margin: .85rem 0 0; font-size: .85rem; }
+
     @media (max-aspect-ratio: 3/4) {
       .page { width: 100vw; }
+    }
+
+    @page { size: portrait; margin: .25in; }
+
+    @media print {
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      html, body {
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+      body { display: block; background: white; }
+      .page {
+        /* Fit the 3:4 sheet within the paper, allowing for @page margins. */
+        width: min(100%, calc((100vh - .5in) * 3 / 4));
+        margin: 0 auto;
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      .app-install-button, .install-dialog { display: none !important; }
     }
   </style>
 </head>
@@ -1881,7 +1920,7 @@
     </svg>
 
     <section class="figures">
-      <button class="app-install-button" id="installApp" type="button" aria-label="Install Carcassonne Turn Sequence" title="Install this app">
+      <button class="app-install-button" id="installApp" type="button" aria-label="Open app and print options" aria-haspopup="dialog" aria-controls="appMenu" title="App and print options">
         <img src="assets/!carcassonne-app-icon.jpg" alt="">
       </button>
       <div class="expansion-filter-bar main-filters" role="group" aria-label="Main expansions">
@@ -2085,6 +2124,15 @@
       </section>
     </section>
   </main>
+  <dialog class="install-dialog app-menu" id="appMenu" aria-labelledby="appMenuTitle">
+    <form method="dialog">
+      <button class="dialog-close" value="close" aria-label="Close app and print options">×</button>
+      <h2 id="appMenuTitle">Carcassonne</h2>
+      <button class="app-menu-action" id="saveApp" type="button">Save as App</button>
+      <button class="app-menu-action" id="printSheet" type="button">Print / Save as PDF</button>
+      <p class="app-version">Version 6</p>
+    </form>
+  </dialog>
   <dialog class="install-dialog" id="installDialog" aria-labelledby="installDialogTitle">
     <form method="dialog">
       <button class="dialog-close" value="close" aria-label="Close install instructions">×</button>
@@ -2096,6 +2144,7 @@
     (() => {
       let deferredInstallPrompt = null;
       const installButton = document.querySelector("#installApp");
+      const appMenu = document.querySelector("#appMenu");
       const installDialog = document.querySelector("#installDialog");
       const installDialogTitle = document.querySelector("#installDialogTitle");
       const installDialogBody = document.querySelector("#installDialogBody");
@@ -2118,7 +2167,19 @@
         installButton.classList.remove("install-ready");
       });
 
-      installButton.addEventListener("click", async () => {
+      installButton.addEventListener("click", () => appMenu.showModal());
+
+      appMenu.addEventListener("click", event => {
+        if (event.target === appMenu) appMenu.close();
+      });
+
+      document.querySelector("#printSheet").addEventListener("click", () => {
+        appMenu.close();
+        window.print();
+      });
+
+      document.querySelector("#saveApp").addEventListener("click", async () => {
+        appMenu.close();
         if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) {
           showInstallHelp("Already installed", "<p>Carcassonne is already running as an installed app.</p>");
           return;
@@ -2215,10 +2276,11 @@
             const cover = document.createElement("span");
             cover.className = "expansion-cover";
             cover.setAttribute("aria-hidden", "true");
-            cover.style.left = `${rect.left - pageRect.left}px`;
-            cover.style.top = `${rect.top - pageRect.top}px`;
-            cover.style.width = `${rect.width}px`;
-            cover.style.height = `${rect.height}px`;
+            // Proportions keep blackouts aligned when the sheet scales for printing.
+            cover.style.left = `${(rect.left - pageRect.left) / pageRect.width * 100}%`;
+            cover.style.top = `${(rect.top - pageRect.top) / pageRect.height * 100}%`;
+            cover.style.width = `${rect.width / pageRect.width * 100}%`;
+            cover.style.height = `${rect.height / pageRect.height * 100}%`;
             page.appendChild(cover);
           });
         });
@@ -2226,6 +2288,8 @@
 
       expansionToggles.forEach(toggle => toggle.addEventListener("change", renderExpansionCovers));
       window.addEventListener("resize", renderExpansionCovers);
+      window.addEventListener("beforeprint", renderExpansionCovers);
+      window.addEventListener("afterprint", renderExpansionCovers);
       renderExpansionCovers();
     })();
   </script>
